@@ -1,0 +1,52 @@
+{
+  "shared_radius_m": 600,
+  "idw_power": 3,
+  "model_parameters": {
+    "idw": {
+      "radius_m": 600,
+      "power": 3
+    },
+    "ridge": {
+      "alpha": 0.1
+    },
+    "rf_full": {
+      "max_depth": 6,
+      "min_samples_leaf": 5
+    },
+    "rf_no_idw": {
+      "max_depth": 6,
+      "min_samples_leaf": 25
+    }
+  },
+  "input_columns": {
+    "ridge": [
+      "mean_lst_c",
+      "std_lst_c",
+      "nearest_m",
+      "farthest_m",
+      "neighbor_count",
+      "idw_p3_c"
+    ],
+    "rf_full": [
+      "mean_lst_c",
+      "std_lst_c",
+      "nearest_m",
+      "farthest_m",
+      "neighbor_count",
+      "idw_p3_c"
+    ],
+    "rf_no_idw": [
+      "mean_lst_c",
+      "std_lst_c",
+      "nearest_m",
+      "farthest_m",
+      "neighbor_count"
+    ]
+  },
+  "forest_trees": 64,
+  "seed": 5230,
+  "fit_weight": "one per supported training pixel",
+  "scoring": "MAE computed within each held-out development date, then averaged with equal date weights.",
+  "neighborhood_rule": "For each radius minimize IDW date-mean MAE over powers on common support across radii. Among per-radius winners within tolerance of best MAE, prefer higher date-mean coverage, lower MAE, then smaller radius.",
+  "neighborhood_tolerance_c": 0.001
+}

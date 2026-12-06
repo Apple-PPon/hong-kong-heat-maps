@@ -1,0 +1,5 @@
+﻿min_valid_percent,dev_dates,dates_with_min_gaps_both_sizes,water_reference_dates_300m,median_water_origin_retention_300m,sampled_gaps_300m,water_reference_dates_600m,median_water_origin_retention_600m,sampled_gaps_600m,meets_criteria,selected
+60,12,9,11,1.0,135,11,1.0,108,True,False
+70,12,9,11,0.7771377935312361,132,11,0.7329353623330235,107,True,True
+80,12,7,11,0.5577151335311573,132,11,0.4760938204781236,99,False,False
+90,12,7,11,0.32406287787182586,132,11,0.20915032679738563,91,False,False

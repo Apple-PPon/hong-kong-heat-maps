@@ -1,0 +1,24 @@
+# Private inputs and locally generated products
+/data/
+/output/
+/upload/
+*.tif
+*.tiff
+*.geojson
+*.shp
+*.gpkg
+*.parquet
+*.joblib
+*.pkl
+*.npz
+*.rar
+*.zip
+DCCA2019.json
+.env
+.env.*
+*.pem
+*.key
+__pycache__/
+.venv/
+.DS_Store
+~$*

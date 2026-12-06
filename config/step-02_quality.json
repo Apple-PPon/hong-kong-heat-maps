@@ -1,0 +1,12 @@
+{
+  "grid_crs": "EPSG:2326",
+  "resolution_m": 30,
+  "border_context_m": 900,
+  "max_uncertainty_k": 4.0,
+  "min_cloud_distance_km": 1.0,
+  "review_median_c_range": [15, 50],
+  "review_min_targets": 400,
+  "review_min_p95_minus_p05_c": 0.5,
+  "development_example": "2020-07-27",
+  "baseline_threshold_basis": "On the 2020-07-27 development scene LC08_122044, a 1 km cloud buffer retained 70 native Hong Kong pixels at 3 K and 198961 at 4 K. The baseline uses 4 K, the middle of the three pilot thresholds (3, 4, 5 K)."
+}

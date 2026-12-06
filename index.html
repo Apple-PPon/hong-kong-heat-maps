@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Perseus Beta tests how well Landsat 8 surface-temperature gaps in Hong Kong can be reconstructed from visible land on the same overpass.">
+<meta name="theme-color" content="#fafbf8">
+<title>Filling Gaps in Hong Kong’s Heat Maps | Perseus Beta</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #fafbf8;
+    --ink: #162520;
+    --muted: #4e5b53;
+    --green: #315649;
+    --sage: #eaf0e9;
+    --line: #cbd4cb;
+    --night: #111c1b;
+    --lemon: #f7e26b;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: "DM Sans", "Segoe UI", Arial, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.65 var(--sans); }
+  p, h1, h2, h3, figure, dl, dd { margin: 0; }
+  a { color: inherit; text-underline-offset: .22em; }
+  a:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid #206654; outline-offset: 5px; }
+  img { display: block; width: 100%; height: auto; }
+  abbr[title] { text-decoration: none; }
+  .skip { position: fixed; inset: .7rem auto auto 1rem; padding: .6rem 1rem; background: var(--paper); transform: translateY(-150%); z-index: 5; }
+  .skip:focus { transform: none; }
+  .frame { width: min(100% - 5rem, 1280px); margin-inline: auto; }
+  .masthead { border-bottom: 1px solid var(--line); }
+  .masthead .frame { display: flex; align-items: center; justify-content: space-between; min-height: 4.6rem; gap: 1.7rem; }
+  .brand { display: inline-flex; gap: .72rem; align-items: center; text-decoration: none; font-weight: 750; white-space: nowrap; line-height: 1.15; font-size: 1.05rem; }
+  .mark { display: grid; grid-template-columns: repeat(2, .38rem); grid-template-rows: repeat(2, .38rem); gap: .17rem; padding: .43rem; background: #243e34; }
+  .mark span { background: #d6e7db; }
+  .mark span:nth-child(2) { background: var(--lemon); }
+  .mark span:nth-child(3) { background: #678b7a; }
+  .nav { display: flex; gap: clamp(.9rem, 2.5vw, 2.35rem); align-items: center; font-size: .91rem; font-weight: 650; }
+  .nav a { text-decoration: none; }
+  .nav a:hover, .brand:hover, .outline a:hover { text-decoration: underline; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.01fr) minmax(0, 1fr); align-items: center; gap: clamp(2.35rem, 4.7vw, 5.15rem); padding: clamp(3.25rem, 5.2vw, 5.1rem) 0 3.8rem; }
+  .eyebrow { color: var(--green); font-size: .82rem; font-weight: 760; letter-spacing: .13em; text-transform: uppercase; }
+  h1, h2, .metric dd { font-family: var(--serif); font-weight: 400; }
+  h1 { font-size: clamp(3.1rem, 6.2vw, 6rem); line-height: .99; letter-spacing: -.069em; margin-top: 1.45rem; }
+  h1 span { display: block; margin-top: .11em; }
+  h1 em { color: var(--green); font-weight: 400; }
+  .lead { max-width: 43ch; margin-top: 1.55rem; font-size: clamp(1.08rem, 1.43vw, 1.26rem); color: var(--muted); line-height: 1.58; }
+  .byline { display: flex; flex-wrap: wrap; align-items: center; gap: .18rem .65rem; margin-top: 1.8rem; color: var(--muted); font-size: .91rem; }
+  .byline strong { color: var(--ink); }
+  .separator { width: .27rem; height: .27rem; background: var(--green); border-radius: 50%; }
+  .hero-art { min-width: 0; padding: .52rem; background: var(--night); color: #f1f6eb; }
+  .hero-image { aspect-ratio: 1.255; object-fit: cover; }
+  .hero-caption { display: flex; justify-content: space-between; align-items: center; gap: .8rem 1.2rem; padding: .86rem .77rem .53rem; }
+  .hero-caption strong, .hero-caption small { display: block; }
+  .hero-caption strong { font-size: .91rem; }
+  .hero-caption small { font-size: .78rem; color: #c2d5ca; }
+  .temperature-gradient { background: linear-gradient(90deg,#102e35,#206168,#5ea399,#d5d9a2,#e8ac62,#cc6646,#843a43); height: .4rem; border-radius: .1rem; display: block; }
+  .temperature-key { width: min(100%, 9.5rem); flex-shrink: 0; }
+  .temperature-key span:last-child { display: flex; justify-content: space-between; gap: 1rem; white-space: nowrap; margin-top: .22rem; font-size: .79rem; font-variant-numeric: tabular-nums; }
+  .metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); border-block: 1px solid var(--line); background: var(--sage); }
+  .metric { min-height: 8.25rem; display: flex; flex-direction: column-reverse; justify-content: center; padding: 1.05rem 1.4rem 1.13rem 1.65rem; }
+  .metric + .metric { border-left: 1px solid var(--line); }
+  .metric dd { font-size: clamp(2.15rem, 3.45vw, 3.55rem); letter-spacing: -.055em; line-height: 1.12; color: #2c5042; white-space: nowrap; }
+  .metric dt { margin-top: .42rem; color: #34463e; font-size: .89rem; font-weight: 650; }
+  .article-area { display: grid; grid-template-columns: minmax(10.25rem, .29fr) minmax(0, 1fr); column-gap: clamp(2rem, 5vw, 5.4rem); margin-top: 5.3rem; }
+  .outline { align-self: start; position: sticky; top: 2rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+  .outline h2 { font: 750 .79rem/1.4 var(--sans); letter-spacing: .105em; text-transform: uppercase; color: var(--green); }
+  .outline ul { list-style: none; margin: .65rem 0 0; padding: 0; font-size: .9rem; font-weight: 630; }
+  .outline li + li { margin-top: .33rem; }
+  .outline a { text-decoration: none; }
+  .article { min-width: 0; max-width: 950px; }
+  .article section { scroll-margin-top: 1.5rem; padding-bottom: clamp(3.35rem, 7vw, 5.3rem); }
+  .article section + section { border-top: 1px solid var(--line); padding-top: clamp(2.75rem, 6vw, 4.7rem); }
+  .article h2 { font-size: clamp(2.2rem, 4.4vw, 4.1rem); line-height: 1.04; letter-spacing: -.045em; }
+  .article h3 { line-height: 1.3; font-size: 1.17rem; }
+  .article h2 + p { margin-top: 1.12rem; }
+  .prose { font: 1.14rem/1.67 var(--serif); color: #2d3a32; max-width: 69ch; }
+  .prose + .prose { margin-top: .92rem; }
+  .prose strong { color: var(--ink); }
+  .compare { margin-top: 1.85rem; border: 1px solid var(--line); background: var(--sage); }
+  .compare-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; }
+  .map-pane { min-width: 0; padding: .95rem; background: var(--night); color: #f4f6ed; }
+  .map-stage { position: relative; aspect-ratio: 1; overflow: hidden; --split: 50%; }
+  .map-stage img { position: absolute; inset: 0; height: 100%; width: 100%; }
+  .map-stage .masked { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+  .map-tag { position: absolute; inset: .62rem auto auto .62rem; background: #111c1bef; color: #fff; padding: .27rem .46rem; font-weight: 700; font-size: .79rem; }
+  .map-tag.after { inset: .62rem .62rem auto auto; }
+  .divider { position: absolute; inset: 0 auto 0 var(--split); width: 2px; background: white; transform: translateX(-50%); }
+  .map-stage.is-ready { cursor: ew-resize; touch-action: pan-y; }
+  .map-stage.is-ready .divider::after { content: ""; position: absolute; top: 52%; left: 50%; transform: translate(-50%,-50%); width: 1rem; height: 1rem; border: 2px solid #263933; background: white; border-radius: 50%; }
+  .compare-controls { display: none; }
+  .compare-controls.is-ready { display: block; }
+  .slider-label { display: block; font-size: .85rem; padding-top: .7rem; }
+  .compare-controls input { width: 100%; min-height: 1.5rem; margin: .18rem 0 0; accent-color: var(--lemon); cursor: ew-resize; }
+  .compare-copy { padding: clamp(1.18rem,3vw,2.15rem); }
+  .compare-copy .eyebrow { margin-bottom: .65rem; }
+  .compare-copy h3 { font: 400 clamp(1.55rem,2.4vw,2.25rem)/1.06 var(--serif); letter-spacing: -.034em; }
+  .compare-copy p { margin-top: .85rem; color: #34463d; }
+  .case-key { display: flex; flex-wrap: wrap; gap: .55rem 1rem; margin-top: 1.18rem; align-items: center; font-size: .83rem; color: #36493f; }
+  .case-key .temperature-key { width: 7rem; }
+  .swatch { display: inline-block; width: .69rem; height: .69rem; background: #c5cfc8; box-shadow: inset 0 0 0 1px #95a69a; margin-right: .29rem; }
+  .compare figcaption { border-top: 1px solid var(--line); padding: .72rem 1rem; font-size: .88rem; color: #405147; }
+  .method-list { list-style: none; padding: 0; margin: 1.45rem 0 0; border-top: 1px solid var(--line); }
+  .method-list li { display: grid; grid-template-columns: minmax(10rem,.4fr) minmax(0,1fr); gap: .45rem 1.5rem; padding: .97rem 0; border-bottom: 1px solid var(--line); }
+  .method-list p { color: var(--muted); line-height: 1.5; }
+  .related { margin-top: 1.24rem; }
+  .result-chart { margin-top: 1.6rem; border-block: 1px solid var(--line); padding-block: 1rem; }
+  .chart-title { color: var(--green); margin-bottom: .64rem; font-size: .92rem; font-weight: 740; }
+  .result-row { display: grid; grid-template-columns: minmax(10.5rem,.48fr) minmax(0,1fr) 4.8rem; align-items: center; gap: .7rem; padding: .56rem 0; }
+  .model { font-weight: 650; font-size: .95rem; line-height: 1.35; }
+  .track { height: .63rem; background: #e2e9e1; }
+  .bar { height: 100%; display: block; background: #5e7d6c; }
+  .baseline .bar { background: #23634f; }
+  .result-row output { font-weight: 700; justify-self: end; font-size: .92rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .chart-note { color: var(--muted); font-size: .85rem; margin-top: .67rem; }
+  .result-chart + .prose { margin-top: 1.22rem; }
+  .gap-note { display: grid; grid-template-columns: 1fr 1fr; margin: 1.5rem 0; background: var(--sage); border: 1px solid var(--line); }
+  .gap-note div { padding: .95rem 1.2rem 1.08rem; }
+  .gap-note div + div { border-left: 1px solid var(--line); }
+  .gap-note dt { font-size: .86rem; font-weight: 650; }
+  .gap-note dd { margin-top: .22rem; font: 2rem/1.12 var(--serif); letter-spacing: -.045em; color: var(--green); }
+  .distance-figure { margin-top: 1.24rem; }
+  .distance-chart { border-collapse: collapse; width: 100%; font-size: .91rem; font-variant-numeric: tabular-nums; }
+  .distance-chart th, .distance-chart td { border-bottom: 1px solid var(--line); padding: .65rem .5rem; text-align: right; }
+  .distance-chart th:first-child { text-align: left; padding-left: 0; }
+  .distance-chart thead th { border-top: 1px solid var(--line); color: var(--green); font-size: .81rem; }
+  .distance-chart tbody th { font-weight: 650; }
+  .distance-chart tbody tr:first-child td:nth-child(2) { color: #345449; }
+  .distance-chart tbody tr:last-child td:nth-child(2) { color: #815217; font-weight: 720; }
+  .detail { margin-top: 1.2rem; padding: .8rem 1rem; background: var(--sage); }
+  .detail summary { font-weight: 660; cursor: pointer; }
+  .detail p { margin-top: .6rem; color: #374940; }
+  .conclusion { background: #203d33; color: #f6f9ef; padding: clamp(1.5rem,4vw,3rem); }
+  .conclusion h2 { max-width: 14ch; }
+  .conclusion .prose { color: #edf4e8; }
+  .conclusion .prose strong { color: inherit; }
+  .sources { margin-top: clamp(2.7rem,5vw,4.5rem); }
+  .sources h2 { font-size: 2.2rem; }
+  .sources p, .sources ul { font-size: .94rem; color: var(--muted); }
+  .sources ul { margin-bottom: 0; padding-inline-start: 1.25rem; }
+  .sources li + li { margin-top: .4rem; }
+  .sources a { color: #245443; }
+  .site-foot { border-top: 1px solid var(--line); margin-top: 1rem; color: var(--muted); }
+  .site-foot .frame { display: flex; justify-content: space-between; align-items: center; gap: .6rem 1rem; flex-wrap: wrap; min-height: 4.8rem; padding-block: .8rem; font-size: .89rem; }
+  .site-foot a { font-weight: 650; }
+  @media (max-width: 960px) {
+    .frame { width: min(100% - 3rem, 1280px); }
+    .article-area { grid-template-columns: minmax(0,1fr); margin-top: 3.7rem; }
+    .outline { display: none; }
+    .article { width: 100%; max-width: 790px; margin-inline: auto; }
+    .hero { gap: 2rem; }
+  }
+  @media (max-width: 740px) {
+    .hero { grid-template-columns: 1fr; gap: 1.85rem; padding: 2.45rem 0 2.2rem; }
+    h1 { font-size: clamp(3rem,9.65vw,5.25rem); }
+    h1 span { display: inline; margin-top: 0; }
+    .lead { margin-top: 1.1rem; }
+    .byline { margin-top: 1.05rem; }
+    .masthead .frame { min-height: auto; padding: .83rem 0; flex-wrap: wrap; gap: .79rem 1.35rem; }
+    .hero-image { aspect-ratio: 1.52; }
+    .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .metric { min-height: 6rem; padding: .85rem 1.1rem; }
+    .metric:nth-child(3) { border-left: 0; }
+    .metric:nth-child(n+3) { border-top: 1px solid var(--line); }
+  }
+  @media (max-width: 530px) {
+    .frame { width: calc(100% - 2rem); }
+    .masthead .frame { align-items: flex-start; flex-direction: column; }
+    .nav { width: 100%; flex-wrap: wrap; gap: .45rem 1.12rem; }
+    .hero-caption { padding-inline: .4rem; align-items: flex-start; }
+    .hero-caption .temperature-key { width: 5.75rem; margin-top: .18rem; }
+    .hero-caption .temperature-key span:last-child { gap: .23rem; font-size: .72rem; }
+    .metric { padding-inline: .9rem; }
+    .metric dt { font-size: .8rem; }
+    .article-area { margin-top: 3.1rem; }
+    .prose { font-size: 1.075rem; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .compare-copy { padding: 1rem; }
+    .method-list li { grid-template-columns: 1fr; }
+    .result-row { grid-template-columns: minmax(0,1.22fr) minmax(2.4rem,.65fr) 4.3rem; gap: .48rem; }
+    .model { font-size: .87rem; }
+    .distance-chart { font-size: .85rem; }
+    .distance-chart th, .distance-chart td { padding-inline: .36rem; }
+    .gap-note div { padding-inline: .75rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print {
+    .frame { width: 100%; }
+    .hero { padding-top: 1.25rem; }
+    .masthead, .outline, .compare-controls, .site-foot a { display: none !important; }
+    .article-area { display: block; margin-top: 2rem; }
+    figure, .metrics, .gap-note { break-inside: avoid; }
+    .hero-art, .map-pane, .conclusion { print-color-adjust: exact; }
+  }
+.hero-finding {margin-top:1.15rem;font-size:.99rem;font-weight:650}.hero-finding a {text-underline-offset:4px}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#story">Skip to article</a>
+<header class="masthead">
+  <div class="frame">
+    <a class="brand" href="#top"><span class="mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>Perseus Beta</a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#experiment">The experiment</a>
+      <a href="#results">Results</a>
+      <a href="#materials">Project files</a>
+      <a href="#sources">Sources</a>
+    </nav>
+  </div>
+</header>
+
+<main id="story">
+  <header class="hero frame">
+    <div>
+      <p class="eyebrow">CSS5230 Research Blog</p>
+      <h1><span>Filling the gaps</span> <span>in Hong Kong’s</span> <span><em>heat maps</em></span></h1>
+      <p class="lead">When a cloud leaves a hole in a Landsat image, how much can the surrounding land tell us about the temperature inside it?</p>
+      <p class="hero-finding"><a href="#results">See why ridge and IDW split the four test dates <span aria-hidden="true">↓</span></a></p>
+      <p class="byline"><strong>Perseus Beta</strong><span class="separator" aria-hidden="true"></span><span>CUHK-Shenzhen</span></p>
+    </div>
+    <figure class="hero-art">
+      <img class="hero-image" src="assets/illustrated-surface.svg" alt="Illustrated temperature contours around a square of missing values." width="918" height="732" fetchpriority="high">
+      <figcaption class="hero-caption">
+        <div><strong>What can the neighbours recover?</strong><small>Synthetic surface with an artificial gap.</small></div>
+        <div class="temperature-key" aria-label="Relative colour scale for the synthetic surface"><span class="temperature-gradient" aria-hidden="true"></span><span aria-hidden="true"><span>Cooler</span><span>Warmer</span></span></div>
+      </figcaption>
+    </figure>
+  </header>
+
+  <dl class="metrics frame" aria-label="Study counts">
+    <div class="metric"><dt>Landsat 8 scenes</dt><dd>58</dd></div>
+    <div class="metric"><dt>Summer overpass dates</dt><dd>31</dd></div>
+    <div class="metric"><dt>Held-out test dates</dt><dd>4</dd></div>
+    <div class="metric"><dt>Test land pixels</dt><dd>21,008</dd></div>
+  </dl>
+
+  <div class="article-area frame">
+    <nav class="outline" aria-label="In this article">
+      <h2>In this article</h2>
+      <ul>
+        <li><a href="#experiment">Making a testable gap</a></li>
+        <li><a href="#methods">Comparing methods</a></li>
+        <li><a href="#results">What the test found</a></li>
+        <li><a href="#distance">Where errors grow</a></li>
+        <li><a href="#limits">What a filled map tells us</a></li>
+        <li><a href="#materials">Project files</a></li>
+        <li><a href="#sources">Sources and data</a></li>
+      </ul>
+    </nav>
+
+    <article class="article" aria-label="Filling the gaps in Hong Kong’s heat maps">
+      <section id="experiment" aria-labelledby="experiment-title">
+        <h2 id="experiment-title">How do you test a missing temperature?</h2>
+        <p class="prose">A satellite map can show how the surface of a Hong Kong park heats up alongside nearby streets. If clouds obscure much of the park, the visible patches may give a skewed impression. We studied <strong>land surface temperature</strong>, the temperature Landsat retrieves for the surfaces it sees. Air temperature at pedestrian height is a separate measurement.</p>
+        <p class="prose">We started with 58 Landsat 8 scenes across 31 summer overpass dates between 2020 and 2022. We aligned overlapping scenes to one 30 m grid and used Landsat quality flags to identify usable land observations. Within Hong Kong’s administrative boundary, we hid one <strong>300 m or 600 m square</strong> at a time. Each method could see only eligible land outside the square on that same date. We kept the original readings inside the square for scoring.</p>
+        <figure class="compare">
+          <div class="compare-grid">
+            <div class="map-pane">
+              <div class="map-stage" id="comparison-map">
+                <img src="assets/visible.svg" alt="Synthetic field with all the cells in a square visible." width="576" height="576" loading="lazy">
+                <img class="masked" src="assets/masked.svg" alt="The same synthetic field with the outlined square hidden." width="576" height="576" loading="lazy">
+                <span class="map-tag" id="masked-label">Masked</span><span class="map-tag after" id="observed-label">Unmasked</span>
+                <span class="divider" id="compare-divider" aria-hidden="true"></span>
+              </div>
+              <div class="compare-controls" id="comparison-controls">
+                <label class="slider-label" for="mask-slider">Drag the divider or use the slider to compare</label>
+                <input id="mask-slider" type="range" min="0" max="100" value="50" step="1" aria-controls="comparison-map" aria-valuetext="50 percent of the image shows the masked view">
+              </div>
+            </div>
+            <div class="compare-copy">
+              <p class="eyebrow">Masking demonstration</p>
+              <h3>Inside a 600 m square</h3>
+              <p>The outline encloses <strong>20 × 20 cells</strong> on a 30 m grid. Move the divider to see exactly which cells the model loses. In the experiment, only eligible land cells inside each square supplied a reference temperature.</p>
+              <div class="case-key">
+                <div class="temperature-key" aria-label="Relative colour scale for the synthetic example"><span class="temperature-gradient" aria-hidden="true"></span><span aria-hidden="true"><span>Cooler</span><span>Warmer</span></span></div>
+                <span><span class="swatch" aria-hidden="true"></span>No visible reading</span>
+              </div>
+            </div>
+          </div>
+          <figcaption>Both views use the same simulated surface. Grey marks cells withheld from the model.</figcaption>
+        </figure>
+      </section>
+
+      <section id="methods" aria-labelledby="methods-title">
+        <h2 id="methods-title">Same neighbours, different methods</h2>
+        <p class="prose">We used up to eight nearby eligible land pixels per target, with a shared 600 m search radius selected on the development dates. Each model had access to the same neighbourhood. The forest comparison asks a separate question about the value of the distance-weighted estimate as a feature.</p>
+        <ul class="method-list">
+          <li><h3>Inverse-distance weighting (IDW)</h3><p>Predicts a distance-weighted average of visible temperatures. Nearby pixels get more weight.</p></li>
+          <li><h3>Ridge regression</h3><p>Fits a regularised linear model to six neighbourhood features, including the IDW estimate.</p></li>
+          <li><h3>Random forest</h3><p>Fits a nonlinear model to the same six features. A second forest omits IDW and refits on the five remaining features.</p></li>
+        </ul>
+        <p class="prose related">Nearby pixels can share weather conditions and even the same neighbours. To keep those observations together, we grouped cross-validation by date on 12 development dates. We then scored the final models on four separate overpasses and gave each test date equal weight.</p>
+        <p class="prose">Earlier studies added data such as terrain, land cover or temperatures from other dates and sensors. Our design holds the input observations fixed to isolate what the prediction method contributes.</p>
+      </section>
+
+      <section id="results" aria-labelledby="results-title">
+        <h2 id="results-title">Ridge and IDW were nearly tied</h2>
+        <p class="prose">Across <strong>94 test gaps</strong>, all four methods supplied a prediction for all 21,008 eligible land pixels. Ridge had the lowest date-averaged error by about 0.002 °C. Across the four test dates, ridge and IDW each had the lower error twice.</p>
+        <figure class="result-chart">
+          <figcaption class="chart-title">Mean absolute error across four held-out dates · lower is better</figcaption>
+          <div class="result-row baseline"><span class="model">IDW</span><span class="track" aria-hidden="true"><span class="bar" style="width:86.41%"></span></span><output>1.210 °C</output></div>
+          <div class="result-row"><span class="model">Ridge regression</span><span class="track" aria-hidden="true"><span class="bar" style="width:86.28%"></span></span><output>1.208 °C</output></div>
+          <div class="result-row"><span class="model">Random forest with IDW</span><span class="track" aria-hidden="true"><span class="bar" style="width:89.31%"></span></span><output>1.250 °C</output></div>
+          <div class="result-row"><span class="model">Random forest without IDW</span><span class="track" aria-hidden="true"><span class="bar" style="width:91.45%"></span></span><output>1.280 °C</output></div>
+          <p class="chart-note">We first averaged absolute prediction errors within each date, then averaged the four daily scores.</p>
+        </figure>
+        <p class="prose">Giving the forest the IDW estimate reduced its mean absolute error by about <strong>0.030 °C</strong> and helped on all four dates. Standalone IDW still had a lower error than the full forest on every test date.</p>
+      </section>
+
+      <section id="distance" aria-labelledby="distance-title">
+        <h2 id="distance-title">The farther from visible land, the harder the fill</h2>
+        <p class="prose">For IDW, the average error increased from 0.787 °C in 300 m squares to 1.3Cooler in 600 m squares. In the larger squares, it also rose across the four distance groups represented on every test date.</p>
+        <dl class="gap-note" aria-label="IDW mean absolute error by gap size">
+          <div><dt>300 m gaps</dt><dd>0.787 °C</dd></div>
+          <div><dt>600 m gaps</dt><dd>1.3Cooler</dd></div>
+        </dl>
+        <figure class="distance-figure">
+          <figcaption class="chart-title">IDW errors inside 600 m gaps · distance measured to the nearest visible land pixel</figcaption>
+          <table class="distance-chart" aria-label="Distance, IDW error, and test pixel count">
+            <thead><tr><th scope="col">Distance</th><th scope="col">MAE</th><th scope="col">Test pixels</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Up to 60 m</th><td>0.583 °C</td><td>5,385</td></tr>
+              <tr><th scope="row">Over 60 to 120 m</th><td>1.188 °C</td><td>4,483</td></tr>
+              <tr><th scope="row">Over 120 to 180 m</th><td>1.775 °C</td><td>3,447</td></tr>
+              <tr><th scope="row">Over 180 to 300 m</th><td>2.152 °C</td><td>3,228</td></tr>
+            </tbody>
+          </table>
+        </figure>
+        <details class="detail">
+          <summary>What about water and more distant pixels?</summary>
+          <p>Squares with flagged water had higher IDW error at 300 m (1.109 °C versus 0.644 °C). At 600 m the two groups were close (1.2Warmer versus 1.264 °C). Every score still refers to land pixels. The group beyond 450 m contained 28 pixels from a single gap on one date, so its 4.212 °C error describes that case.</p>
+        </details>
+      </section>
+
+      <section id="limits" aria-labelledby="limits-title">
+        <div class="conclusion">
+          <h2 id="limits-title">A filled pixel can still be uncertain</h2>
+          <p class="prose">The benchmark measures recovery error for <strong>artificially hidden, quality-screened Landsat observations</strong>. A real cloud can change how the ground heats, and measuring the surface temperature under actual clouds would require an independent reference. The four held-out dates also limit what we can say about other seasons or places.</p>
+          <p class="prose">For a comparison of summer surface heat across neighbourhoods, this motivates keeping track of where a map was filled and how far each estimate is from a usable reading.</p>
+        </div>
+        <div class="sources" id="materials">
+          <h2>Explore the project files</h2>
+          <ul><li><a href="materials/CSS5230_Opening.pdf">Opening slides (PDF)</a> and <a href="materials/CSS5230_Report_Front.pdf">report opening (PDF)</a></li>
+          <li><a href="results/model_summary.csv">Model scores (CSV)</a> and <a href="results/per_date.csv">results for each test date (CSV)</a></li>
+          <li><a href="docs/data-and-reproduction.md">Data sources and reproduction guide</a> and <a href="docs/experiment-zh.md">full experimental report in Chinese</a></li></ul>
+        </div>
+        <div class="sources" id="sources">
+          <h2>Sources and data</h2>
+          <p>Model scores, test counts and distance groups come from Perseus Beta’s held-out evaluation. The illustrations use synthetic values. The four model scores and the error-by-distance table use the team’s actual results.</p>
+          <ul>
+            <li><a href="https://developers.google.com/earth-engine/datasets/catalog/LANDSAT_LC08_C02_T1_L2">USGS Landsat 8 Collection 2 Level-2 catalogue</a></li>
+            <li><a href="https://data.gov.hk/en-data/dataset/eac-eacpsi01-dcca-boundaries-2019/resource/c1848044-0ec2-4ddf-847d-0c136d2f9722">Hong Kong’s 2019 District Council constituency boundaries</a></li>
+            <li>Related research on <a href="https://doi.org/10.3390/s23020913">distance-weighted temperature features</a>, <a href="https://doi.org/10.1016/j.rse.2024.114142">multi-sensor fusion</a>, and <a href="https://doi.org/10.1109/TGRS.2025.3643985">daily reconstruction including Hong Kong</a></li>
+            <li><a href="https://doi.org/10.1111/ecog.02881">Roberts et al. on cross-validation for dependent data</a></li>
+          </ul>
+        </div>
+      </section>
+    </article>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="frame"><span>Perseus Beta · CSS5230 · The Chinese University of Hong Kong, Shenzhen</span><a href="#top">Back to top</a></div>
+</footer>
+<script>
+  (() => {
+    const slider = document.getElementById('mask-slider');
+    const map = document.getElementById('comparison-map');
+    const divider = document.getElementById('compare-divider');
+    const maskedLabel = document.getElementById('masked-label');
+    const observedLabel = document.getElementById('observed-label');
+
+    const updateMap = () => {
+      const split = slider.valueAsNumber;
+      map.style.setProperty('--split', split + '%');
+      slider.setAttribute('aria-valuetext',
+        split === 0 ? 'Original observations' :
+        split === 100 ? 'Entire square hidden' : split + ' percent of the image shows the masked view');
+      divider.hidden = split === 0 || split === 100;
+      maskedLabel.hidden = split < 28;
+      observedLabel.hidden = split > 68;
+    };
+
+    const moveBoundary = (event) => {
+      const bounds = map.getBoundingClientRect();
+      const position = (event.clientX - bounds.left) / bounds.width;
+      slider.value = Math.round(Math.max(0, Math.min(1, position)) * 100);
+      updateMap();
+    };
+
+    map.addEventListener('pointerdown', (event) => {
+      if (!event.isPrimary || event.button !== 0) return;
+      map.setPointerCapture(event.pointerId);
+      moveBoundary(event);
+    });
+    map.addEventListener('pointermove', (event) => {
+      if (map.hasPointerCapture(event.pointerId)) moveBoundary(event);
+    });
+    slider.addEventListener('input', updateMap);
+    map.classList.add('is-ready');
+    document.getElementById('comparison-controls').classList.add('is-ready');
+    updateMap();
+  })();
+</script>
+</body>
+</html>

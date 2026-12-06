@@ -1,0 +1,13 @@
+{
+  "seed": 5230,
+  "frozen_test_dates": ["2020-06-25", "2020-08-21", "2021-07-14", "2022-07-26"],
+  "reserved_development_date": "2020-07-27",
+  "split_basis": "Among the 16 step-02 candidates, reserve the pilot for development. For test choose 2 dates in 2020 and 1 each in 2021 and 2022, covering June, July and August. Among the 108 eligible sorted tuples, select the lowest SHA-256 of '5230:test:' plus comma-joined ISO dates. Freeze the resulting dates before reading gap masks.",
+  "development_folds": 4,
+  "sizes_m": [300, 600],
+  "max_gaps_per_date_per_size": 12,
+  "candidate_valid_percent": [60, 70, 80, 90],
+  "calibration_min_gaps_each_size": 6,
+  "calibration_min_share_of_dev_dates": 0.6666666666666666,
+  "calibration_min_water_origin_retention": 0.5
+}

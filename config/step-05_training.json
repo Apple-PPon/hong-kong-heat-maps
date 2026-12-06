@@ -1,0 +1,10 @@
+{
+  "step04_run": "8bd09890da3bd5b1",
+  "seed": 5230,
+  "neighborhood_mae_tolerance_c": 0.001,
+  "ridge_alpha": [0.1, 1, 10, 100],
+  "forest_depth": [6, 12],
+  "forest_min_leaf": [5, 25],
+  "forest_trees": 64,
+  "fit_jobs": 4
+}

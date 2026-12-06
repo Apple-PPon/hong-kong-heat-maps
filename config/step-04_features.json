@@ -1,0 +1,6 @@
+{
+  "step03_run": "a4899b3c4ded2bc1",
+  "radii_m": [450, 600, 900],
+  "max_neighbors": 8,
+  "idw_powers": [1, 2, 3]
+}

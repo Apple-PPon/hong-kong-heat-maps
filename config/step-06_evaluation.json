@@ -1,0 +1,12 @@
+{
+  "step05_run": "80892fd76e52e446",
+  "distance_upper_bounds_m": [60, 120, 180, 300, 450],
+  "case_context_cells": 6,
+  "minimum_visible_context_fraction": 0.3,
+  "uniform_case_size_m": 300,
+  "uniform_minimum_target_fraction": 0.95,
+  "uniform_context_sd_quantile": 0.25,
+  "water_case_size_m": 600,
+  "water_fraction_quantile": 0.75,
+  "case_models": ["idw", "rf_full"]
+}

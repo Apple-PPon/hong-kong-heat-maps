@@ -1,0 +1,32 @@
+{
+  "EPSG:32650": {
+    "dimensions": {
+      "width": 2116,
+      "height": 1550
+    },
+    "affineTransform": {
+      "scaleX": 30,
+      "shearX": 0,
+      "translateX": 173505,
+      "shearY": 0,
+      "scaleY": -30,
+      "translateY": 2498475
+    },
+    "crsCode": "EPSG:32650"
+  },
+  "EPSG:32649": {
+    "dimensions": {
+      "width": 2120,
+      "height": 1555
+    },
+    "affineTransform": {
+      "scaleX": 30,
+      "shearX": 0,
+      "translateX": 791415,
+      "shearY": 0,
+      "scaleY": -30,
+      "translateY": 2499135
+    },
+    "crsCode": "EPSG:32649"
+  }
+}

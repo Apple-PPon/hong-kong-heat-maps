@@ -27,7 +27,7 @@ To read the interactive blog in a browser, download the repository, extract it, 
 
 Each score gives the four test dates equal weight. Coverage refers to **21,008 eligible land pixels across 94 artificial gaps**. Adding IDW to the forest helped on every test date. Standalone IDW still had lower error than either forest on all four. The reference temperatures were measured in clear skies. The experiment leaves actual temperatures beneath clouds unverified.
 
-![Model differences in mean absolute error relative to IDW for each held-out date](assets/paired_date_mae.png)
+![Model differences in mean absolute error relative to IDW for each held-out date](assets/paired_date_mae.svg)
 
 [Model scores](results/model_summary.csv) · [Scores by date](results/per_date.csv) · [Gap size and distance](results/stratified_summary.csv)
 

@@ -1,0 +1,12 @@
+{
+  "title": "2019 District Council Ordinary Election Constituency Boundaries (JSON)",
+  "publisher": "Electoral Affairs Commission, Hong Kong SAR Government",
+  "catalog_url": "https://data.gov.hk/en-data/dataset/eac-eacpsi01-dcca-boundaries-2019/resource/c1848044-0ec2-4ddf-847d-0c136d2f9722",
+  "download_url": "https://www.eac.hk/datagovhk/dc2019/DCCA2019.json",
+  "catalog_last_updated": "2020-09-01",
+  "file": "DCCA2019.json",
+  "sha256": "ccf433611dab35ef112e82c9e8dcba447b6b07a7cf076ebb3445c92b775f621e",
+  "crs": "EPSG:2326",
+  "constituencies": 452,
+  "use": "Union of constituency polygons used as a fixed administrative study extent for 2020–2022. Includes sea. Land and valid observations require separate Landsat QA."
+}
